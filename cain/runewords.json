@@ -1,0 +1,967 @@
+{
+  "retrieved_utc": "2026-11-15T13:28:29.249120+00:00",
+  "recipes": [
+    {
+      "name": "Ancient's Pledge",
+      "sockets": 3,
+      "base": "Shields",
+      "runes": [
+        "Ral",
+        "Ort",
+        "Tal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Black",
+      "sockets": 3,
+      "base": "Clubs/Hammers/Maces",
+      "runes": [
+        "Thul",
+        "Io",
+        "Nef"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Fury",
+      "sockets": 3,
+      "base": "Melee Weapons",
+      "runes": [
+        "Jah",
+        "Gul",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Holy Thunder",
+      "sockets": 4,
+      "base": "Scepters",
+      "runes": [
+        "Eth",
+        "Ral",
+        "Ort",
+        "Tal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Honor",
+      "sockets": 5,
+      "base": "Melee Weapons",
+      "runes": [
+        "Amn",
+        "El",
+        "Ith",
+        "Tir",
+        "Sol"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "King's Grace",
+      "sockets": 3,
+      "base": "Swords/Scepters",
+      "runes": [
+        "Amn",
+        "Ral",
+        "Thul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Leaf",
+      "sockets": 2,
+      "base": "Staves* (Not Orbs)",
+      "runes": [
+        "Tir",
+        "Ral"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Lionheart",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Hel",
+        "Lum",
+        "Fal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Lore",
+      "sockets": 2,
+      "base": "Helms",
+      "runes": [
+        "Ort",
+        "Sol"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Malice",
+      "sockets": 3,
+      "base": "Melee Weapons",
+      "runes": [
+        "Ith",
+        "El",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Melody",
+      "sockets": 3,
+      "base": "Missile Weapons",
+      "runes": [
+        "Shael",
+        "Ko",
+        "Nef"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Memory",
+      "sockets": 4,
+      "base": "Staves (Not Orbs)",
+      "runes": [
+        "Lum",
+        "Io",
+        "Sol",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Nadir",
+      "sockets": 2,
+      "base": "Helms",
+      "runes": [
+        "Nef",
+        "Tir"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Radiance",
+      "sockets": 3,
+      "base": "Helms",
+      "runes": [
+        "Nef",
+        "Sol",
+        "Ith"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Rhyme",
+      "sockets": 2,
+      "base": "Shields",
+      "runes": [
+        "Shael",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Silence",
+      "sockets": 6,
+      "base": "Weapons",
+      "runes": [
+        "Dol",
+        "Eld",
+        "Hel",
+        "Ist",
+        "Tir",
+        "Vex"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Smoke",
+      "sockets": 2,
+      "base": "Body Armor",
+      "runes": [
+        "Nef",
+        "Lum"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Stealth",
+      "sockets": 2,
+      "base": "Body Armor",
+      "runes": [
+        "Tal",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Steel",
+      "sockets": 2,
+      "base": "Swords/Axes/Maces",
+      "runes": [
+        "Tir",
+        "El"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Strength",
+      "sockets": 2,
+      "base": "Melee Weapons",
+      "runes": [
+        "Amn",
+        "Tir"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Venom",
+      "sockets": 3,
+      "base": "Weapons",
+      "runes": [
+        "Tal",
+        "Dol",
+        "Mal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Wealth",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Lem",
+        "Ko",
+        "Tir"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "White",
+      "sockets": 2,
+      "base": "Wand",
+      "runes": [
+        "Dol",
+        "Io"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Zephyr",
+      "sockets": 2,
+      "base": "Missile Weapons",
+      "runes": [
+        "Ort",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-original.shtml"
+    },
+    {
+      "name": "Beast",
+      "sockets": 5,
+      "base": "Axes/Scepters/Hammers",
+      "runes": [
+        "Ber",
+        "Tir",
+        "Um",
+        "Mal",
+        "Lum"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Bramble",
+      "sockets": 4,
+      "base": "Body Armor",
+      "runes": [
+        "Ral",
+        "Ohm",
+        "Sur",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Breath of the Dying",
+      "sockets": 6,
+      "base": "Weapons",
+      "runes": [
+        "Vex",
+        "Hel",
+        "El",
+        "Eld",
+        "Zod",
+        "Eth"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Call To Arms",
+      "sockets": 5,
+      "base": "Weapons",
+      "runes": [
+        "Amn",
+        "Ral",
+        "Mal",
+        "Ist",
+        "Ohm"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Chains of Honor",
+      "sockets": 4,
+      "base": "Body Armor",
+      "runes": [
+        "Dol",
+        "Um",
+        "Ber",
+        "Ist"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Chaos",
+      "sockets": 3,
+      "base": "Claws",
+      "runes": [
+        "Fal",
+        "Ohm",
+        "Um"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Crescent Moon",
+      "sockets": 3,
+      "base": "Axes/Swords/Polearms",
+      "runes": [
+        "Shael",
+        "Um",
+        "Tir"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Delirium",
+      "sockets": 3,
+      "base": "Helms",
+      "runes": [
+        "Lem",
+        "Ist",
+        "Io"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Doom",
+      "sockets": 5,
+      "base": "Axes/Polearms/Hammers",
+      "runes": [
+        "Hel",
+        "Ohm",
+        "Um",
+        "Lo",
+        "Cham"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Duress",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Shael",
+        "Um",
+        "Thul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Enigma",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Jah",
+        "Ith",
+        "Ber"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Eternity",
+      "sockets": 5,
+      "base": "Melee Weapons",
+      "runes": [
+        "Amn",
+        "Ber",
+        "Ist",
+        "Sol",
+        "Sur"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Famine",
+      "sockets": 4,
+      "base": "Axes/Hammers",
+      "runes": [
+        "Fal",
+        "Ohm",
+        "Ort",
+        "Jah"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Gloom",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Fal",
+        "Um",
+        "Pul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Hand of Justice",
+      "sockets": 4,
+      "base": "Weapons",
+      "runes": [
+        "Sur",
+        "Cham",
+        "Amn",
+        "Lo"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Heart of the Oak",
+      "sockets": 4,
+      "base": "Staves/Maces*",
+      "runes": [
+        "Ko",
+        "Vex",
+        "Pul",
+        "Thul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Kingslayer",
+      "sockets": 4,
+      "base": "Swords/Axes",
+      "runes": [
+        "Mal",
+        "Um",
+        "Gul",
+        "Fal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Passion",
+      "sockets": 4,
+      "base": "Weapons",
+      "runes": [
+        "Dol",
+        "Ort",
+        "Eld",
+        "Lem"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Prudence",
+      "sockets": 2,
+      "base": "Body Armor",
+      "runes": [
+        "Mal",
+        "Tir"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Sanctuary",
+      "sockets": 3,
+      "base": "Shields",
+      "runes": [
+        "Ko",
+        "Ko",
+        "Mal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Splendor",
+      "sockets": 2,
+      "base": "Shields",
+      "runes": [
+        "Eth",
+        "Lum"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Stone",
+      "sockets": 4,
+      "base": "Body Armor",
+      "runes": [
+        "Shael",
+        "Um",
+        "Pul",
+        "Lum"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Wind",
+      "sockets": 2,
+      "base": "Melee Weapons",
+      "runes": [
+        "Sur",
+        "El"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Brand",
+      "sockets": 4,
+      "base": "Missile Weapons",
+      "runes": [
+        "Jah",
+        "Lo",
+        "Mal",
+        "Gul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Death",
+      "sockets": 5,
+      "base": "Swords/Axes",
+      "runes": [
+        "Hel",
+        "El",
+        "Vex",
+        "Ort",
+        "Gul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Destruction",
+      "sockets": 5,
+      "base": "Polearms/Swords",
+      "runes": [
+        "Vex",
+        "Lo",
+        "Ber",
+        "Jah",
+        "Ko"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Dragon",
+      "sockets": 3,
+      "base": "Body Armor/Shields",
+      "runes": [
+        "Sur",
+        "Lo",
+        "Sol"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Dream",
+      "sockets": 3,
+      "base": "Helms/Shields",
+      "runes": [
+        "Io",
+        "Jah",
+        "Pul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Edge",
+      "sockets": 3,
+      "base": "Missile Weapons",
+      "runes": [
+        "Tir",
+        "Tal",
+        "Amn"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Faith",
+      "sockets": 4,
+      "base": "Missile Weapons",
+      "runes": [
+        "Ohm",
+        "Jah",
+        "Lem",
+        "Eld"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Fortitude",
+      "sockets": 4,
+      "base": "Weapons/Body Armor",
+      "runes": [
+        "El",
+        "Sol",
+        "Dol",
+        "Lo"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Grief",
+      "sockets": 5,
+      "base": "Swords/Axes",
+      "runes": [
+        "Eth",
+        "Tir",
+        "Lo",
+        "Mal",
+        "Ral"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Harmony",
+      "sockets": 4,
+      "base": "Missile Weapons",
+      "runes": [
+        "Tir",
+        "Ith",
+        "Sol",
+        "Ko"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Ice",
+      "sockets": 4,
+      "base": "Missile Weapons",
+      "runes": [
+        "Amn",
+        "Shael",
+        "Jah",
+        "Lo"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Infinity",
+      "sockets": 4,
+      "base": "Polearms",
+      "runes": [
+        "Ber",
+        "Mal",
+        "Ber",
+        "Ist"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Insight",
+      "sockets": 4,
+      "base": "Polearms/Staves",
+      "runes": [
+        "Ral",
+        "Tir",
+        "Tal",
+        "Sol"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Last Wish",
+      "sockets": 6,
+      "base": "Swords/Hammers/Axes",
+      "runes": [
+        "Jah",
+        "Mal",
+        "Jah",
+        "Sur",
+        "Jah",
+        "Ber"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Lawbringer",
+      "sockets": 3,
+      "base": "Swords/Hammers/Scepters",
+      "runes": [
+        "Amn",
+        "Lem",
+        "Ko"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Oath",
+      "sockets": 4,
+      "base": "Swords/Axes/Maces",
+      "runes": [
+        "Shael",
+        "Pul",
+        "Mal",
+        "Lum"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Obedience",
+      "sockets": 5,
+      "base": "Polearms",
+      "runes": [
+        "Hel",
+        "Ko",
+        "Thul",
+        "Eth",
+        "Fal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Phoenix",
+      "sockets": 4,
+      "base": "Weapons/Shields",
+      "runes": [
+        "Vex",
+        "Vex",
+        "Lo",
+        "Jah"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Pride",
+      "sockets": 4,
+      "base": "Polearms",
+      "runes": [
+        "Cham",
+        "Sur",
+        "Io",
+        "Lo"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Rift",
+      "sockets": 4,
+      "base": "Polearms/Scepters",
+      "runes": [
+        "Hel",
+        "Ko",
+        "Lem",
+        "Gul"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Spirit",
+      "sockets": 4,
+      "base": "Swords/Shields",
+      "runes": [
+        "Tal",
+        "Thul",
+        "Ort",
+        "Amn"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Voice of Reason",
+      "sockets": 4,
+      "base": "Swords/Maces",
+      "runes": [
+        "Lem",
+        "Ko",
+        "El",
+        "Eld"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Wrath",
+      "sockets": 4,
+      "base": "Missile Weapons",
+      "runes": [
+        "Pul",
+        "Lum",
+        "Ber",
+        "Mal"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-110.shtml"
+    },
+    {
+      "name": "Bone",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Sol",
+        "Um",
+        "Um"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    },
+    {
+      "name": "Enlightenment",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Pul",
+        "Ral",
+        "Sol"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    },
+    {
+      "name": "Myth",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Hel",
+        "Amn",
+        "Nef"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    },
+    {
+      "name": "Peace",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Shael",
+        "Thul",
+        "Amn"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    },
+    {
+      "name": "Principle",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Ral",
+        "Gul",
+        "Eld"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    },
+    {
+      "name": "Rain",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Ort",
+        "Mal",
+        "Ith"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    },
+    {
+      "name": "Treachery",
+      "sockets": 3,
+      "base": "Body Armor",
+      "runes": [
+        "Shael",
+        "Thul",
+        "Lem"
+      ],
+      "era": "Legacy LoD recipe. Verify current D2R mode availability and subtype rules.",
+      "source": "https://classic.battle.net/diablo2exp/items/runewords-111.shtml"
+    }
+  ]
+}
