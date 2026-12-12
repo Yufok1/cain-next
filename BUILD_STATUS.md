@@ -1,4 +1,44 @@
-# First build — 2026-11-14
+# Build status
+
+## Update — 2026-12-12
+
+Antigravity (AGY) is the default provider and Codex is optional. Changes from
+a static review of the repository:
+
+- Antigravity requests get the same time limit per thinking level as Codex:
+  45 seconds at Low, more at higher levels. Before, every Antigravity request,
+  web research included, stopped at 45 seconds.
+- `read_url` is on the Antigravity deny list.
+- Signing out of Antigravity also removes the data Antigravity kept in Cain's
+  profile, then restores Cain's restricted settings.
+- Error messages appear with the spoken words and stay under Last answer. A
+  mic click while another Cain window is open is explained, and the cog menu
+  greys out what can't run during a request.
+- Cain.exe bundles the source and build script of its compiled parts:
+  Launcher.cs, WindowsSpeech.cs and build_launcher.py.
+- The UI smoke checks use a temporary settings folder. README lists how to
+  run them.
+
+Verified on Linux with Python 3.13:
+
+- The Antigravity unit tests pass: 11, including 3 new ones. The new checks
+  fail on the previous code.
+- The rest of the unit suite gives the same results as before: 39 of 45
+  collected tests pass, and the other 6 need Windows, tkinter or
+  faster-whisper.
+- Before this update, the application bundled in the committed Cain.exe was
+  byte-identical to the source.
+
+Not yet verified:
+
+- Cain.exe has not been rebuilt and still runs the previous code. Rebuild it
+  on Windows with `python build_launcher.py`.
+- The UI smoke checks, including the changed and new ones, have not been run.
+- Whether the installed Antigravity version honours Cain's settings and deny
+  list, and whether web research still works with `read_url` denied.
+- Everything in ACCEPTANCE.md.
+
+## First build — 2026-11-14 (Codex only, superseded)
 
 Implemented independently from the original repositories:
 

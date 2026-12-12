@@ -45,6 +45,8 @@ speaking, the square stops the request. The far-left × closes Cain.
 The words appear alongside speech in a strip up to two lines high and clear
 after playback.
 To read the full text, open the cog and choose **Last answer**.
+When something goes wrong, Cain says what happened, shows it in the same strip
+and keeps it under **Last answer**.
 The cog also has **Read**, **Type a question**, **Choose reading area**, and
 **Settings**. Read speaks the visible text. Choose reading area lets you drag
 around part of the captured image.
@@ -120,13 +122,14 @@ inject code; modify game files; install mods; or send gameplay inputs.
 Antigravity runs through its local ACP client with a separate Cain account
 profile, a temporary workspace, and restricted tool permissions. It receives
 attached screenshots through the provider protocol and may retain its own
-local conversation data in the Cain runtime. Codex runs per request with normal user/project configuration ignored, a
+local conversation data in the Cain runtime until you sign out. Signing out
+removes it. Codex runs per request with normal user/project configuration ignored, a
 read-only sandbox, and shell, computer/browser use, apps, plugins, hooks,
 and multi-agent tools disabled. Text-only research requests enable Codex web
 search. Ordinary questions and screenshot requests keep it disabled.
 Screenshots are attached explicitly. Temporary image files are removed when
-the request ends. Low-effort requests are capped at 45 seconds. Higher settings
-allow more time. Codex authentication is
+the request ends. With either provider, Low thinking requests are capped at
+45 seconds. Higher thinking levels allow more time. Codex authentication is
 stored by Codex in a separate per-user Cain directory.
 
 Screenshots and questions are sent to the selected provider. Speech recognition and voice
@@ -145,7 +148,9 @@ account-policy approval or real game usability. See ACCEPTANCE.md.
 Run **DOCTOR.cmd** for installation checks, **SETUP.cmd** to repair, or
 **SIGN_IN.cmd** to manage the Cain account.
 
-Developer tests: `python -m unittest discover -s tests -v`.
+Developer tests: `python -m unittest discover -s tests -v`, then
+`python tests/smoke_ui.py` for the Windows UI checks. The UI checks open
+windows briefly and use a temporary settings folder.
 Layout preview: `python run.py --demo` (does not capture the game or call AI).
 Local timing diagnostics in `%LOCALAPPDATA%\Cain\timings.log` record request
 stages and durations. They contain no audio, screenshots or question text.
