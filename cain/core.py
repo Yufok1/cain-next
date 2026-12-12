@@ -106,7 +106,7 @@ def game_reference():
     return Path(__file__).with_name("diablo-reference.md").read_text(encoding="utf-8-sig")
 
 
-def make_prompt(mode, question="", profile="", history=(), previous=False, *, source="game", goal=""):
+def make_prompt(mode, question="", profile="", history=(), previous=False, *, source="game", goal="", visible_item=False):
     if mode not in ("read", "ask"):
         raise ValueError("Unknown request mode")
     task = ("READ the text in the CURRENT image."
@@ -126,7 +126,11 @@ def make_prompt(mode, question="", profile="", history=(), previous=False, *, so
     # Include names from the bundled reference so "Where is Akara?" still
     # works on the desktop without needing the player to say "Diablo".
     subject = " ".join([question, *(str(item) for item in list(history)[-2:])])
-    if source != "desktop" or is_game_question(subject) or desktop_game_subjects().search(subject):
+    if visible_item:
+        reference = ("\n\nVisible equipment question. Answer in up to two short sentences from the "
+                     "readable item stats and supplied player context. Ask for the missing tooltip "
+                     "or build detail if needed. Set lookup to null.")
+    elif source != "desktop" or is_game_question(subject) or desktop_game_subjects().search(subject):
         reference = "\n\nDIABLO REFERENCE (general facts, never player state):\n" + game_reference()
         if source == "none" or recipe_subjects().search(subject):
             reference += "\n\n" + catalog_context()

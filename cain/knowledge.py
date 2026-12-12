@@ -94,6 +94,33 @@ def refers_to_screen(text):
     return bool(re.search(r"\b(this|that|it|here|these|those|pointing|hovering)\b", text, re.I))
 
 
+def requires_current_image(text):
+    return is_visible_item_question(text) or bool(re.search(
+        r"\b(?:(?:this|that|these|those) (?:items?|stats?|tooltips?|gear|weapons?|armou?r|"
+        r"shields?|rings?|amulets?|boots|gloves|helms?|screen)|"
+        r"what does (?:this|that) mean|"
+        r"what (?:stats|mods|affixes) does (?:it|this|that) have|"
+        r"what(?:'s| is) (?:this|that|it) worth|"
+        r"should i (?:equip|wear) (?:this|that|it)|"
+        r"which (?:one|item) (?:should|would|do) (?:i|you) (?:equip|use|wear)|"
+        r"what (?:am i|i'm) (?:pointing at|hovering over))\b", text, re.I)
+        or re.fullmatch(r"\s*what(?:'s| is) (?:this|that)[.!?]*\s*", text, re.I))
+
+
+def is_visible_item_question(text):
+    """Recognize questions answerable from the visible tooltip and player context."""
+    return bool(re.fullmatch(
+        r"(?:cain[, ]+)?(?:"
+        r"what (?:stats|mods|affixes) does (?:this|that|it|this item|that item|the item) have|"
+        r"what(?:'s| is) (?:this|that)(?: item)?(?: mean)?|"
+        r"what does (?:this|that)(?: item)? (?:mean|do)|"
+        r"what are (?:the )?stats (?:on|for) (?:this|that)(?: item)?|"
+        r"which (?:one|item) should i (?:equip|use|wear)|"
+        r"should i (?:equip|wear) (?:this|that|it)|"
+        r"is (?:this|that|it) (?:better|an upgrade)"
+        r")[.!?]*", text.strip(), re.I))
+
+
 def needs_previous_frame(text):
     return bool(re.search(r"\b(compar\w*|better|worse|upgrade|tradeoff|swap|switch|versus|vs|"
                           r"difference|changed|before|earlier|previous|last (?:one|item|screen)|"

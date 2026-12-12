@@ -15,6 +15,7 @@ GOLD = "#fbbf24"
 BLUE = "#7cc0ff"
 WIDTH, HEIGHT = 520, 124
 SPOKEN_WIDTH = 245
+PROCESSING = {"Starting mic…", "Transcribing…", "Reading…", "Thinking…", "Looking it up"}
 
 
 class Overlay:
@@ -37,6 +38,10 @@ class Overlay:
         self.pressed = None
         self.hidden = False
         self.linger = None
+        self.capture_result = None
+        self.capture_result_job = None
+        self.spinner_job = None
+        self.spinner_angle = 90
         self.menu = tk.Menu(self.root, tearoff=False)
         self.menu.add_command(label="Read", command=lambda: app.begin("read"))
         self.menu.add_command(label="Choose reading area…", command=lambda: app.begin("read", select=True))
@@ -85,9 +90,13 @@ class Overlay:
     def draw(self):
         c, app = self.canvas, self.app
         c.delete("all")
+        spinning = not self.hidden and app.busy and self.status in PROCESSING
+        if not spinning and self.spinner_job is not None:
+            self.root.after_cancel(self.spinner_job)
+            self.spinner_job = None
         if self.hidden:
             return
-        # Original control centers: close, cog, record, replay, then the drag light below.
+        # Keep the controls and draggable status light in their usual positions.
         for name, x, radius in (("close", 28, 10), ("gear", 52, 10), ("mic", 84, 17)):
             c.create_oval(x-radius, 44-radius, x+radius, 44+radius, fill="#161c26",
                           outline=RECORD if name == "mic" else SHADOW, width=2, tags=name)
@@ -102,29 +111,59 @@ class Overlay:
             c.create_arc(76, 37, 92, 52, start=200, extent=140, style="arc",
                          outline=mic_color, width=2, tags="mic")
             c.create_line(84, 51, 84, 55, fill=mic_color, width=2, tags="mic")
-        if app.recording or (app.last and not app.busy):
-            tag = "stop" if app.recording else "replay"
-            edge = RECORD if app.recording else GREEN
-            c.create_oval(105, 27, 139, 61, fill="#161c26", outline=edge, width=2, tags=tag)
-            if app.recording:
-                c.create_text(122, 44, text="×", fill=edge, font=self.font, tags=tag)
-            else:
-                c.create_polygon(118, 37, 118, 51, 130, 44, fill=edge, tags=tag)
+        if app.recording:
+            c.create_oval(105, 27, 139, 61, fill="#161c26", outline=RECORD, width=2, tags="stop")
+            c.create_text(122, 44, text="×", fill=RECORD, font=self.font, tags="stop")
         color = GREEN if app.recording else GOLD if app.busy else DIM
-        if self.status in ("Speaking", "Replaying"):
+        if self.status == "Speaking":
             color = BLUE
         elif self.status == "Try again":
             color = RECORD
         c.create_oval(8, 70, 48, 110, fill="#141a23", outline=DIM, tags="drag")
-        c.create_oval(17, 79, 39, 101, fill=color, outline=SHADOW, tags="drag")
+        if spinning:
+            c.create_oval(15, 77, 41, 103, outline="#635330", width=4, tags="drag")
+            c.create_arc(15, 77, 41, 103, start=self.spinner_angle, extent=105,
+                         style="arc", outline=GOLD, width=4, tags=("drag", "spinner"))
+            if self.spinner_job is None:
+                self.spinner_job = self.root.after(45, self.spin)
+        else:
+            c.create_oval(17, 79, 39, 101, fill=color, outline=SHADOW, tags="drag")
         for points in ((28,64,24,70,32,70),(28,116,24,110,32,110),
                        (2,90,8,86,8,94),(54,90,48,86,48,94)):
             c.create_polygon(*points, fill=DIM, outline=SHADOW, tags="drag")
+        if self.capture_result is True:
+            c.create_oval(56, 78, 80, 102, fill="#141a23", outline=GREEN, width=2, tags="capture_ok")
+            c.create_line(62, 90, 66, 94, 74, 85, fill=GREEN, width=3, tags="capture_ok")
+        elif self.capture_result is False:
+            self.label(59, 90, "Screen missed", "#ff9396", self.hint_font,
+                       anchor="w", tag="capture_missed")
         for row, line in enumerate(self.lines):
             self.label(153, 34 + 21 * row, line, "#eef2f7", self.hint_font, anchor="w", tag="spoken")
 
     def set_status(self, value):
         self.status = value
+        self.draw()
+
+    def spin(self):
+        self.spinner_angle = (self.spinner_angle - 18) % 360
+        self.canvas.itemconfigure("spinner", start=self.spinner_angle)
+        self.spinner_job = self.root.after(45, self.spin)
+
+    def capture_feedback(self, succeeded):
+        self.clear_capture_feedback()
+        self.capture_result = succeeded
+        self.capture_result_job = self.root.after(1200 if succeeded else 2400, self.end_capture_feedback)
+        self.draw()
+
+    def clear_capture_feedback(self):
+        if self.capture_result_job is not None:
+            self.root.after_cancel(self.capture_result_job)
+            self.capture_result_job = None
+        self.capture_result = None
+
+    def end_capture_feedback(self):
+        self.capture_result_job = None
+        self.capture_result = None
         self.draw()
 
     def clear_spoken(self):
@@ -165,7 +204,7 @@ class Overlay:
     def hover(self, event):
         name = self.hit()
         self.canvas.configure(cursor="fleur" if name == "drag" else
-                              "hand2" if name in ("mic", "gear", "close", "stop", "replay") else "")
+                              "hand2" if name in ("mic", "gear", "close", "stop") else "")
 
     def press(self, event):
         self.pressed = self.hit()
@@ -200,8 +239,6 @@ class Overlay:
                     self.app.ask()
             elif pressed == "stop":
                 self.app.stop()
-            elif pressed == "replay":
-                self.app.replay()
             elif pressed == "close":
                 self.app.close()
 

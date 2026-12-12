@@ -7,8 +7,8 @@ import re
 from .character import validate_character
 
 EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
-TALK_KEYS = ("F7", "F8", "F9", "F10", "F11")
 PAUSES = (1.5, 2, 3, 4)
+DEFAULT_MIC_PAUSE = 2
 
 
 def model_slug(value):
@@ -20,11 +20,13 @@ class Preferences:
     game_profile: str = ""
     voice_rate: int = 0
     microphone: str = ""
+    provider: str = "agy"
+    agy_model: str = ""
+    agy_effort: str = "low"
     codex_model: str = ""
     # Keep existing installations on the same fast setting until changed.
     reasoning_effort: str = "low"
-    silence_seconds: float = 2
-    talk_key: str = ""
+    silence_seconds: float = DEFAULT_MIC_PAUSE
     desktop_capture: bool = True
     spoken_words: bool = True
     character: dict = field(default_factory=dict)
@@ -50,10 +52,12 @@ class Preferences:
             game_profile=string("game_profile")[:1200],
             voice_rate=max(-5, min(5, rate)) if type(rate) is int else 0,
             microphone=string("microphone"),
+            provider="codex" if values.get("provider") == "codex" else "agy",
+            agy_model=string("agy_model").strip()[:256],
+            agy_effort=string("agy_effort").strip()[:128] if "agy_effort" in values else "low",
             codex_model=model if model_slug(model) else "",
             reasoning_effort=effort if effort in ("", *EFFORTS) else "low",
-            silence_seconds=pause if type(pause) in (int, float) and pause in PAUSES else 2,
-            talk_key=string("talk_key") if string("talk_key") in TALK_KEYS else "",
+            silence_seconds=pause if type(pause) in (int, float) and pause in PAUSES else DEFAULT_MIC_PAUSE,
             desktop_capture=values.get("desktop_capture") is not False,
             spoken_words=values.get("spoken_words") is not False,
             character=validate_character(values.get("character")),

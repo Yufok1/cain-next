@@ -1,19 +1,35 @@
-param([switch]$Repair, [switch]$Account, [switch]$Doctor, [switch]$SetupWindow)
+param([switch]$Repair, [switch]$Account, [switch]$Doctor, [switch]$SetupWindow,
+      [ValidateSet('agy','codex')][string]$ProviderOverride)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $appRoot = $PSScriptRoot
-$runtime = Join-Path $env:LOCALAPPDATA 'Cain'
+$runtime = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Cain'))
+$setupLock = $null
 $env:CODEX_HOME = Join-Path $runtime 'codex'
 $env:HF_HUB_DISABLE_SYMLINKS_WARNING = '1'
 $env:HF_HUB_DISABLE_TELEMETRY = '1'
 $env:PYTHONUTF8 = '1'
+# Keep unrelated packages on the desktop's Python path out of Cain's private environment.
+Remove-Item Env:PYTHONPATH,Env:PYTHONHOME -ErrorAction SilentlyContinue
 $python = Join-Path $runtime 'venv\Scripts\python.exe'
 $nodeRoot = Join-Path $runtime 'node'
 $toolsRoot = Join-Path $runtime 'tools'
 $codex = Join-Path $toolsRoot 'node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe'
 $env:CAIN_CODEX_EXE = $codex
 $marker = Join-Path $runtime 'ready-v1.json'
+$provider = 'agy'
+$preferences = Join-Path $runtime 'preferences.json'
+if (Test-Path -LiteralPath $preferences) {
+    try {
+        if ((Get-Content -LiteralPath $preferences -Raw | ConvertFrom-Json).provider -eq 'codex') { $provider = 'codex' }
+    } catch { }
+}
+if ($ProviderOverride) { $provider = $ProviderOverride }
+$agy = Join-Path $toolsRoot 'agy\agy.exe'
+$installedAgy = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
+if ((-not (Test-Path -LiteralPath $agy)) -and (Test-Path -LiteralPath $installedAgy)) { $agy = $installedAgy }
+$env:CAIN_AGY_EXE = $agy
 if (Test-Path -LiteralPath $marker) {
     try {
         $savedCodex = (Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json).codex
@@ -32,10 +48,65 @@ function Download([string]$url, [string]$path) {
         catch { if ($attempt -eq 2) { throw }; Start-Sleep -Seconds 2 }
     }
 }
-function SignedBy([string]$file, [string]$publisher) {
-    $sig = Get-AuthenticodeSignature -LiteralPath $file
-    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch $publisher) {
-        throw 'The downloaded installer could not be verified. Setup stopped.'
+function InstallAgy([string]$downloads) {
+    $manifestUrl = 'https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json'
+    $release = Invoke-RestMethod -Uri $manifestUrl -TimeoutSec 60
+    if ($release.url -notmatch '^https://' -or $release.sha512 -notmatch '^[0-9a-f]{128}$') {
+        throw 'The Antigravity release manifest did not contain a verified Windows package.'
+    }
+    $candidate = Join-Path $downloads 'agy.exe'
+    Download $release.url $candidate
+    if ((Get-FileHash -LiteralPath $candidate -Algorithm SHA512).Hash -ne $release.sha512) {
+        throw 'The Antigravity download failed its SHA-512 check.'
+    }
+    $signature = Get-AuthenticodeSignature -LiteralPath $candidate
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|,\s*)CN=Google LLC(,|$)') {
+        throw 'The Antigravity executable did not have a valid Google signature.'
+    }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $agy) | Out-Null
+    [IO.File]::Move($candidate, $agy)
+}
+function InstallPrivatePython([string]$destination, [string]$downloads) {
+    # The official install-manager archive is independent of Windows Installer
+    # registrations. The full archive includes Tcl/Tk, venv and ensurepip.
+    $index = Invoke-RestMethod 'https://www.python.org/ftp/python/index-windows.json' -TimeoutSec 60
+    $release = $index.versions | Where-Object { $_.id -eq 'pythoncore-3.13-64' } | Select-Object -First 1
+    if (-not $release -or $release.'sort-version' -notmatch '^3\.13\.\d+$' -or
+        $release.hash.sha256 -notmatch '^[0-9a-f]{64}$') {
+        throw 'Python.org did not list a verified 64-bit Python 3.13 runtime. Open Cain again to retry.'
+    }
+    $version = $release.'sort-version'
+    $filename = "python-$version-amd64.zip"
+    $url = "https://www.python.org/ftp/python/$version/$filename"
+    if ($release.url -cne $url) { throw 'The Python download address did not match the official release.' }
+    $archive = Join-Path $downloads $filename
+    if (-not (Test-Path -LiteralPath $archive -PathType Leaf) -or
+        (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $release.hash.sha256) {
+        Download $url $archive
+    }
+    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $release.hash.sha256) {
+        throw 'The Python download failed its SHA-256 check. Open Cain again to retry.'
+    }
+
+    $stage = [IO.Path]::GetFullPath((Join-Path $runtime ('python-stage-' + [guid]::NewGuid().ToString('N'))))
+    if ([IO.Path]::GetDirectoryName($stage) -ne $runtime -or
+        [IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($destination)) -ne $runtime) {
+        throw 'The Python setup path is outside the Cain runtime folder.'
+    }
+    New-Item -ItemType Directory -Path $stage | Out-Null
+    try {
+        Expand-Archive -LiteralPath $archive -DestinationPath $stage
+        $stagedPython = Join-Path $stage 'python.exe'
+        if (-not (Test-Path -LiteralPath $stagedPython -PathType Leaf) -or
+            -not (Test-Path -LiteralPath (Join-Path $stage 'pythonw.exe') -PathType Leaf)) {
+            throw 'The Python archive did not contain the expected Windows runtime.'
+        }
+        Checked $stagedPython @('-I','-B','-c','import ensurepip, tkinter, venv; tkinter.Tcl()')
+        [IO.Directory]::Move($stage, $destination)
+    } finally {
+        if (Test-Path -LiteralPath $stage -PathType Container) {
+            Remove-Item -LiteralPath $stage -Recurse -Force
+        }
     }
 }
 function LoggedIn {
@@ -43,7 +114,11 @@ function LoggedIn {
     # Windows PowerShell's ErrorActionPreference=Stop.
     $before = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    try { & $codex login status 2>$null | Out-Null; return ($LASTEXITCODE -eq 0) }
+    try {
+        if ($provider -eq 'agy') { & $python -m cain.agy 2>$null | Out-Null }
+        else { & $codex login status 2>$null | Out-Null }
+        return ($LASTEXITCODE -eq 0)
+    }
     finally { $ErrorActionPreference = $before }
 }
 function Shortcut {
@@ -88,16 +163,19 @@ function AccountWindow {
     $form.Controls.Add($logout)
     [void]$form.ShowDialog()
     if ($form.Tag -eq 'logout') {
-        Checked $codex @('logout')
+        if ($provider -eq 'agy') { Checked $python @('-m','cain.agy','--logout') }
+        else { Checked $codex @('logout') }
         [void][Windows.Forms.MessageBox]::Show('Cain is signed out.','Cain')
     } elseif ($form.Tag -eq 'login') { LoginWindow }
 }
 function LoginWindow {
     # A real visible terminal is necessary for the interactive device-code
     # sign-in. Credentials are handled by Codex and never copied or printed here.
-    Say 'Sign in to OpenAI in the window that opens. Close it when finished.'
+    $service = if ($provider -eq 'agy') { 'Google Antigravity' } else { 'OpenAI' }
+    Say "Sign in to $service in the window that opens. Close it when finished."
     $authScript = Join-Path $appRoot 'sign-in.ps1'
     $arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + $authScript + '"'
+    if ($provider -eq 'agy') { $arguments += ' -Agy' }
     $process = Start-Process powershell.exe -ArgumentList $arguments -PassThru -Wait
     if ($process.ExitCode -ne 0) { throw 'Sign-in was not completed. Open Cain again when you are ready.' }
 }
@@ -109,9 +187,12 @@ try {
     Set-Location -LiteralPath $appRoot
     if ($Doctor) {
         Write-Host 'Cain readiness (no game or account secrets are read)'
-        foreach ($file in @($python, $codex, $marker)) { Write-Host ((Test-Path -LiteralPath $file).ToString() + '  ' + $file) }
-        if (Test-Path -LiteralPath $python) { Checked $python @('-m','cain.doctor') }
-        if (Test-Path -LiteralPath $codex) { & $codex login status }
+        $providerExe = if ($provider -eq 'agy') { $agy } else { $codex }
+        foreach ($file in @($python, $providerExe, $marker)) { Write-Host ((Test-Path -LiteralPath $file).ToString() + '  ' + $file) }
+        if (Test-Path -LiteralPath $python) { Checked $python @('-m','cain.doctor',$provider) }
+        if ((Test-Path -LiteralPath $providerExe) -and (Test-Path -LiteralPath $python)) {
+            Write-Host ('Provider signed in: ' + (LoggedIn))
+        }
         exit 0
     }
     New-Item -ItemType Directory -Force -Path $runtime,$env:CODEX_HOME | Out-Null
@@ -121,13 +202,16 @@ try {
         try { $ready = ((Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json).requirements -eq $fingerprint) }
         catch { $ready = $false }
     }
-    if ($Repair -or -not $ready -or -not (Test-Path -LiteralPath $python) -or -not (Test-Path -LiteralPath $codex)) {
+    $ready = $ready -and (Test-Path -LiteralPath $python -PathType Leaf)
+    $providerExe = if ($provider -eq 'agy') { $agy } else { $codex }
+    if ($Repair -or -not $ready -or -not (Test-Path -LiteralPath $python) -or -not (Test-Path -LiteralPath $providerExe)) {
         if (-not $SetupWindow) {
             # First use has a visible progress window. Normal launches remain
             # quiet. This helper is intentionally interactive setup UI.
             $setupArgs = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $appRoot 'launch.ps1') + '" -SetupWindow'
             if ($Repair) { $setupArgs += ' -Repair' }
             if ($Account) { $setupArgs += ' -Account' }
+            if ($ProviderOverride) { $setupArgs += ' -ProviderOverride ' + $ProviderOverride }
             $setupProcess = Start-Process powershell.exe -ArgumentList $setupArgs -Wait -PassThru
             exit $setupProcess.ExitCode
         }
@@ -136,35 +220,27 @@ try {
         Say 'Preparing Cain automatically. First-time downloads may take several minutes.'
         $downloads = Join-Path $runtime 'downloads'
         New-Item -ItemType Directory -Force -Path $downloads | Out-Null
-        $basePython = Join-Path $runtime 'python\python.exe'
-        if (-not (Test-Path -LiteralPath $basePython)) {
-            Say 'Preparing Python.'
-            # Choose the newest available Windows installer in the maintained
-            # 3.13 line. Source-only security releases are skipped explicitly.
-            $index = (Invoke-WebRequest -UseBasicParsing 'https://www.python.org/ftp/python/' -TimeoutSec 60).Content
-            $versions = [regex]::Matches($index, 'href="(3\.13\.\d+)/"') | ForEach-Object { [version]$_.Groups[1].Value } | Sort-Object -Descending -Unique
-            $installer = Join-Path $downloads 'python-setup.exe'
-            $found = $false
-            foreach ($version in $versions) {
-                $url = "https://www.python.org/ftp/python/$version/python-$version-amd64.exe"
-                try { Invoke-WebRequest -UseBasicParsing -Method Head $url -TimeoutSec 20 | Out-Null }
-                catch { continue }
-                Download $url $installer
-                SignedBy $installer 'Python Software Foundation'
-                $found = $true
-                break
-            }
-            if (-not $found) { throw 'No compatible Python installer was available. Please retry later.' }
-            $pythonTarget = Join-Path $runtime 'python'
-            $installArgs = '/quiet InstallAllUsers=0 Include_launcher=0 Include_test=0 Include_doc=0 Include_pip=1 Include_tcltk=1 AssociateFiles=0 PrependPath=0 Shortcuts=0 TargetDir="' + $pythonTarget + '"'
-            $process = Start-Process -FilePath $installer -ArgumentList $installArgs -WindowStyle Hidden -PassThru -Wait
-            if ($process.ExitCode -notin @(0,3010) -or -not (Test-Path -LiteralPath $basePython)) { throw 'Python setup did not finish. Restart Windows if requested, then open Cain again.' }
-        }
         if (-not (Test-Path -LiteralPath $python)) {
+            $basePython = Join-Path $runtime 'python\python.exe'
+            if (-not (Test-Path -LiteralPath $basePython -PathType Leaf)) {
+                $pythonTarget = Join-Path $runtime 'python-3.13'
+                $basePython = Join-Path $pythonTarget 'python.exe'
+                if (-not (Test-Path -LiteralPath $basePython -PathType Leaf)) {
+                    Say 'Preparing private Python.'
+                    InstallPrivatePython $pythonTarget $downloads
+                }
+            }
             Checked $basePython @('-m','venv',(Join-Path $runtime 'venv'))
         }
-        Say 'Preparing reading and speech components.'
-        Checked $python @('-m','pip','install','--disable-pip-version-check','--timeout','90','--retries','3','-r',(Join-Path $appRoot 'requirements.txt'))
+        if ($Repair -or -not $ready) {
+            Say 'Preparing reading and speech components.'
+            Checked $python @('-m','pip','install','--disable-pip-version-check','--timeout','90','--retries','3','-r',(Join-Path $appRoot 'requirements.txt'))
+        }
+        if ($provider -eq 'agy' -and -not (Test-Path -LiteralPath $agy -PathType Leaf)) {
+            Say 'Installing Google Antigravity.'
+            InstallAgy $downloads
+        }
+        if ($provider -eq 'codex') {
         if (-not (Test-Path -LiteralPath (Join-Path $nodeRoot 'node.exe'))) {
             Say 'Preparing the Codex runtime.'
             $releases = Invoke-RestMethod 'https://nodejs.org/dist/index.json' -TimeoutSec 60
@@ -189,24 +265,30 @@ try {
             if (Test-Path -LiteralPath $alternate) { $codex = $alternate; $env:CAIN_CODEX_EXE = $codex }
             else { throw 'The Codex executable was not installed. Run SETUP to retry.' }
         }
-        Say 'Preparing local speech recognition. This download happens once.'
-        Checked $python @('-m','cain.hearing','--warm')
-        Checked $python @('-m','cain.doctor')
+        }
+        if ($Repair -or -not $ready) {
+            Say 'Preparing local speech recognition. This download happens once.'
+            Checked $python @('-m','cain.hearing','--warm')
+        }
+        Checked $python @('-m','cain.doctor',$provider)
         @{ requirements=$fingerprint; codex=$codex } | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
         $setupLock.Dispose()
+        $setupLock = $null
     } else {
         $codex = (Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json).codex
         $env:CAIN_CODEX_EXE = $codex
     }
     Shortcut
     if ($Account) { AccountWindow; exit 0 }
-    if (-not (LoggedIn)) { LoginWindow }
-    # Do not launch if the browser was closed without completing sign-in.
-    if (-not (LoggedIn)) { throw 'Cain still needs an OpenAI sign-in. Open SIGN_IN when ready.' }
+    if (-not (LoggedIn)) {
+        LoginWindow
+        if (-not (LoggedIn)) { throw 'Cain still needs sign-in for the selected provider. Open SIGN_IN when ready.' }
+    }
     Say 'Opening Cain.'
     $pythonw = Join-Path (Split-Path $python) 'pythonw.exe'
     Start-Process -FilePath $pythonw -ArgumentList ('"' + (Join-Path $appRoot 'run.py') + '"') -WorkingDirectory $appRoot -WindowStyle Hidden
 } catch {
+    if ($null -ne $setupLock) { $setupLock.Dispose() }
     Write-Host $_.Exception.Message -ForegroundColor Red
     Add-Type -AssemblyName System.Windows.Forms
     [void][Windows.Forms.MessageBox]::Show($_.Exception.Message + "`n`nOpen Cain again to retry. Your completed setup steps are kept.",'Cain needs a hand')

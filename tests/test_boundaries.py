@@ -30,6 +30,21 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaises(CainError):
                 capture_game()
 
+    def test_shift_is_recorded_only_while_held_across_the_frame(self):
+        from PIL import Image
+        window = Window(1, 'Diablo II', (0, 0, 800, 600), True)
+        image = Image.new("RGB", (800, 600), "black")
+        image.putpixel((0, 0), (255, 255, 255))
+        for before, after, expected in ((True, True, True), (True, False, False), (False, True, False)):
+            with self.subTest(before=before, after=after), \
+                 patch("cain.capture.find_game", return_value=window), \
+                 patch("cain.capture.cursor_position", return_value=(4, 4)), \
+                 patch("cain.capture.shift_down", side_effect=[before, after]), \
+                 patch("PIL.ImageGrab.grab", return_value=image):
+                frame = capture_game(window)
+                self.assertEqual(frame.info.get("cain_compare", False), expected)
+                self.assertEqual(frame.info["cain_pointer"], (4, 4))
+
     def test_selected_area_cannot_escape_image(self):
         for box in ((-1,0,100,100), (0,0,1000,200), (10,10,11,11)):
             with self.assertRaises(CainError):

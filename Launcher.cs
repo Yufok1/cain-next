@@ -8,12 +8,6 @@ using System.Windows.Forms;
 
 internal static class Launcher {
     private static string ApplicationFolder() {
-        string adjacent = AppDomain.CurrentDomain.BaseDirectory;
-        if (File.Exists(Path.Combine(adjacent, "launch.ps1")) &&
-            File.Exists(Path.Combine(adjacent, "cain", "app.py")) &&
-            File.Exists(Path.Combine(adjacent, "run.py"))) {
-            return adjacent;
-        }
         var assembly = Assembly.GetExecutingAssembly();
         using (var payload = assembly.GetManifestResourceStream("Cain.application.zip"))
         using (var hash = SHA256.Create()) {

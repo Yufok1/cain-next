@@ -119,20 +119,26 @@ def pointer_view(image):
                     "The marker is an annotation, not a game object. Small text under its edge may be obscured.")
 
 
-def save_screen(image, folder, stem, *, compact=False):
-    # Flat desktop UI usually packs best as PNG. Text reads and two-item
-    # comparisons always keep their original pixels.
-    path = folder / (stem + ".png")
-    if not compact:
-        image.save(path)
-        return path
+def compact_screen(image):
+    # Compare encodings at native resolution. Compress busy scenes without
+    # making small tooltip lettering even smaller.
     encoded = io.BytesIO()
     image.save(encoded, format="PNG", compress_level=1)
     if encoded.tell() > 512 * 1024:
         jpeg = io.BytesIO()
         image.convert("RGB").save(jpeg, format="JPEG", quality=94, subsampling=0)
         if jpeg.tell() < encoded.tell():
-            path, encoded = folder / (stem + ".jpg"), jpeg
+            return ".jpg", jpeg
+    return ".png", encoded
+
+
+def save_screen(image, folder, stem, *, compact=False):
+    if not compact:
+        path = folder / (stem + ".png")
+        image.save(path)
+        return path
+    suffix, encoded = compact_screen(image)
+    path = folder / (stem + suffix)
     path.write_bytes(encoded.getbuffer())
     return path
 
@@ -143,7 +149,7 @@ class Engine:
         limit = {"medium": 75, "high": 120, "xhigh": 180, "max": 240, "ultra": 300}
         self.timeout = timeout if timeout is not None else limit.get(reasoning, 45 if reasoning else 90)
 
-    def answer(self, prompt, image, cancel, previous=None, *, flavor="plain"):
+    def answer(self, prompt, image, cancel, previous=None, *, flavor="plain", track=None):
         research = flavor == "research"
         if research and (image is not None or previous is not None):
             raise CainError("Web research takes a text question only.")
@@ -164,13 +170,16 @@ class Engine:
                     current, pointer_prompt = pointer_view(image)
                     prompt += pointer_prompt
                 images.append(save_screen(current, folder, "current",
-                                          compact=flavor == "guide" and previous is None))
+                                          compact=(flavor == "guide" and previous is None
+                                                   and not image.info.get("cain_compare"))))
             if cancel.is_set():
                 raise Cancelled()
             proc = subprocess.Popen(command(exe, folder, images, self.model, self.reasoning, research=research),
                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, cwd=folder,
                                     text=True, encoding="utf-8", errors="replace", **hidden())
+            if track:
+                track("codex_process_started")
             started, first = time.monotonic(), True
             try:
                 while True:

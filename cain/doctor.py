@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import sys
 from .engine import find_codex
+from .agy import find_agy
 
 
 def main():
@@ -12,7 +13,10 @@ def main():
         print(f"{'OK' if found else 'MISSING'}  {module}")
         good &= found
     try:
-        print("OK  Codex installed: " + str(find_codex()))
+        if "codex" in sys.argv[1:]:
+            print("OK  Codex installed: " + str(find_codex()))
+        else:
+            print("OK  Antigravity installed: " + str(find_agy()))
     except Exception as exc:
         print(str(exc))
         good = False

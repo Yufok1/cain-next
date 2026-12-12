@@ -19,14 +19,13 @@ diagnoses, account identifiers, credentials or raw player transcripts.
 - [ ] Ask for a seasonal or trade lookup using an exact item and mode. Check
   that the sources in Last answer match the date and ruleset Cain reports,
   and that asking prices are identified as such.
-- [ ] Hover a real item and hold the talk key. Start speaking as you press it,
-  pause briefly while still holding, then release. Verify the whole question
-  reaches Cain, the tooltip stays visible and speech starts without another
-  click. Repeat with game audio audible, then test the overlay mic button.
+- [ ] Click the mic, ask about a real item, and move to its tooltip after the
+  question. Verify the full question reaches Cain and the checkmark appears
+  only after capture. Repeat with game audio audible.
 - [ ] Read a real item tooltip at the player's resolution. Check each name,
   sign, number and unit against the visible text. Repeat with a quest or skill
   panel and with a selected reading area.
-- [ ] Compare from Diablo's native Compare tooltip when it shows both items.
+- [ ] Hold Shift until the checkmark when Diablo shows both tooltips.
   Use a pair with a gain and a loss. Check which item Cain calls equipped and
   verify the direction and amount of both changes.
 - [ ] Show the equipped item and candidate separately. Confirm Cain handles
@@ -34,8 +33,10 @@ diagnoses, account identifiers, credentials or raw player transcripts.
   previous image is unrelated. Change character and reset the session.
 - [ ] Show the automap or quest log. Ask where you are and where to go next.
   Check the area name, quest objective and the first action Cain gives.
-- [ ] Time release-to-first-speech. Verify the full answer is spoken, only two
-  lines appear at a time, and Replay repeats it. Test lost internet and timeout.
+- [ ] Time click to mic ready, last word to capture, capture to answer and
+  answer to first speech. Verify the ring animates during processing and
+  stops when answering, cancelling or failing. Check that the full reply is
+  spoken and can be read in Last answer. Test lost internet and timeout.
 - [ ] Stop during recording, Codex processing and speech; immediately start a
   new request. An old request must not speak or overwrite the new answer.
 - [ ] Review effective Codex restrictions on the installed version and verify

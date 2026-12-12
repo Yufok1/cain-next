@@ -19,6 +19,15 @@ def cursor_position():
     return (point.x, point.y) if user.GetCursorPos(ctypes.byref(point)) else None
 
 
+def shift_down():
+    if not hasattr(ctypes, "windll"):
+        return False
+    key_state = ctypes.windll.user32.GetAsyncKeyState
+    key_state.argtypes = [ctypes.c_int]
+    key_state.restype = ctypes.c_short
+    return bool(key_state(0x10) & 0x8000)
+
+
 def remember_pointer(image, rect, before):
     # Pair an ordinary Windows cursor reading with this exact screen grab.
     # Movement during the grab makes the intended point uncertain.
@@ -62,8 +71,11 @@ def capture_game(expected=None):
     if expected is not None and before != expected:
         raise CainError("The game window changed. Please try again.")
     pointer = cursor_position()
+    comparing = shift_down()
     try:
         image = ImageGrab.grab(bbox=rect, all_screens=True).convert("RGB")
+        if comparing and shift_down():
+            image.info["cain_compare"] = True
         remember_pointer(image, rect, pointer)
     except Exception as exc:
         raise CainError("I couldn't take a picture of Diablo. Please try again.") from exc

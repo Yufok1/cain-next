@@ -109,51 +109,84 @@ class PlayLayout(unittest.TestCase):
             app.root.mainloop()
             self.assertIsNone(app.guide.window)
 
-    def test_talk_starts_on_press_and_submits_on_any_release(self):
+    def test_click_waits_for_speech_to_end_and_confirms_capture(self):
         app = App(demo=True)
         self.addCleanup(app.close)
         app.demo = False
         target = ("desktop", ((10, 10), (0, 0, 800, 600)))
         with patch("cain.app.screen_target", return_value=target), patch("cain.app.foreground", return_value=72), \
              patch("cain.app.capture_target") as capture, patch.object(app, "launch") as launch:
-            app.talk_down()
-            generation, mode, question, image, source, talk = launch.call_args.args
-            self.assertFalse(talk.is_set())
-            app.root.after(220, app.root.quit)
-            app.root.mainloop()
+            app.ask()
+            generation, mode, question, image, source = launch.call_args.args
             capture.assert_not_called()
-            app.talk_up()
-            self.assertTrue(talk.is_set())
+            self.assertFalse(app.overlay.canvas.find_withtag("capture_ok"))
+            app.post(generation, "capture")
+            app.post(generation, "status", "Transcribing…")
+            app.drain()
+            self.assertTrue(app.overlay.hidden)
             app.root.after(220, app.root.quit)
             app.root.mainloop()
             capture.assert_called_once_with(target)
+            self.assertTrue(app.overlay.canvas.find_withtag("capture_ok"))
+            self.assertTrue(app.overlay.canvas.find_withtag("spinner"))
             self.assertEqual((generation, mode, question, image, source),
                              (app.generation, "ask", None, None, "none"))
             self.assertEqual(launch.call_args.kwargs["pending"].get_nowait(),
                              (capture.return_value, "desktop", (target, 72)))
         app.stop()
 
-    def test_talk_interrupts_old_answer_and_cancelled_capture_cannot_run(self):
+    def test_click_stop_cancels_pending_capture(self):
         app = App(demo=True)
         self.addCleanup(app.close)
         app.demo = False
-        app.busy = True
-        old_cancel = app.cancel
         target = ("desktop", ((10, 10), (0, 0, 800, 600)))
         with patch("cain.app.screen_target", return_value=target), \
              patch("cain.app.capture_target") as capture, patch.object(app, "launch"):
-            app.talk_down()
-            self.assertTrue(old_cancel.is_set())
+            app.ask()
+            cancel = app.cancel
             self.assertIsNotNone(app.pending_capture)
-            app.stop()
             app.capture_after_speech()
+            app.stop()
+            self.assertTrue(cancel.is_set())
             app.root.after(220, app.root.quit)
             app.root.mainloop()
             capture.assert_not_called()
+            self.assertFalse(app.overlay.canvas.find_withtag("capture_ok"))
 
-    def test_settings_filters_levels_and_applies_next_request(self):
+    def test_item_question_without_frame_asks_to_retry(self):
         app = App(demo=True)
         self.addCleanup(app.close)
+        app.busy = True
+        with patch.object(app.engine, "answer") as answer, patch.object(app.speaker, "speak") as speak:
+            app.launch(app.generation, "ask", "What stats does this item have?", None, "none")
+            app.root.after(220, app.root.quit)
+            app.root.mainloop()
+            answer.assert_not_called()
+            self.assertIn("I missed the screen", speak.call_args.args[0])
+
+    def test_shift_comparison_prefers_current_frame(self):
+        from PIL import Image
+        from cain.answers import Answer
+        app = App(demo=True)
+        self.addCleanup(app.close)
+        app.busy = True
+        app.previous = Image.new("RGB", (16, 16), "white")
+        frame = Image.new("RGB", (16, 16), "black")
+        frame.info["cain_compare"] = True
+        with patch.object(app.engine, "answer", return_value=Answer("Fixture")) as answer, \
+             patch.object(app.speaker, "speak"):
+            app.launch(app.generation, "ask", "Which one should I equip?", frame, "game")
+            app.root.after(220, app.root.quit)
+            app.root.mainloop()
+            self.assertIs(answer.call_args.args[1], frame)
+            self.assertIsNone(answer.call_args.args[3])
+            self.assertIn("Shift was held", answer.call_args.args[0])
+
+    def test_settings_filters_levels_and_applies_next_request(self):
+        from dataclasses import replace
+        app = App(demo=True)
+        self.addCleanup(app.close)
+        app.preferences = replace(app.preferences, provider="codex")
         app.history = [{"question": "example", "answer": "answer"}]
         with patch("cain.settings.codex_catalog", return_value={"vision-test": ("low", "high")}):
             app.settings()
@@ -164,14 +197,59 @@ class PlayLayout(unittest.TestCase):
         notebook = frame.winfo_children()[0]
         self.assertEqual([notebook.tab(tab, "text") for tab in notebook.tabs()], ["Answers", "Voice", "Controls"])
         answers = notebook.nametowidget(notebook.tabs()[0])
-        answers.children["codex_model"].set("vision-test")
-        thinking = answers.children["thinking"]
+        codex = answers.children["codex_settings"]
+        codex.children["codex_model"].set("vision-test")
+        answers.children["provider"].set("Codex")
+        thinking = codex.children["thinking"]
         self.assertEqual(tuple(thinking["values"]), ("Model default", "Low", "High"))
         thinking.set("High")
         footer = next(widget for widget in frame.winfo_children() if "save" in widget.children)
         footer.children["save"].invoke()
         self.assertEqual((app.engine.model, app.engine.reasoning), ("vision-test", "high"))
         self.assertTrue(app.history)
+
+    def test_agy_model_choices_hide_codex_controls_and_reach_the_engine(self):
+        from dataclasses import replace
+        app = App(demo=True)
+        self.addCleanup(app.close)
+        app.preferences = replace(app.preferences, provider="agy", agy_model="", agy_effort="low",
+                                  codex_model="saved-codex-model")
+        with patch("cain.settings.agy_catalog", return_value=({"agy-fast": "Fast model"},
+                                                             {"low": "Low", "high": "High"})):
+            app.demo = False
+            try:
+                app.settings()
+                app.root.after(160, app.root.quit)
+                app.root.mainloop()
+            finally:
+                app.demo = True
+        window = app.settings_window
+        frame = window.winfo_children()[0]
+        notebook = frame.winfo_children()[0]
+        answers = notebook.nametowidget(notebook.tabs()[0])
+        agy = answers.children["agy_settings"]
+        codex = answers.children["codex_settings"]
+        self.assertTrue(agy.winfo_ismapped())
+        self.assertFalse(codex.winfo_ismapped())
+        models = agy.children["agy_model"]
+        self.assertEqual(tuple(models["values"]), ("Antigravity default", "Fast model"))
+        models.set("Fast model")
+        thinking = agy.children["agy_thinking"]
+        self.assertEqual(tuple(thinking["values"]), ("Provider default", "Low", "High"))
+        self.assertEqual(thinking.get(), "Low")
+        thinking.set("High")
+        answers.children["provider"].set("Codex")
+        window.update_idletasks()
+        self.assertFalse(agy.winfo_ismapped())
+        self.assertTrue(codex.winfo_ismapped())
+        answers.children["provider"].set("Antigravity (AGY)")
+        self.assertEqual(models.get(), "Fast model")
+        footer = next(widget for widget in frame.winfo_children() if "save" in widget.children)
+        footer.children["save"].invoke()
+        self.assertEqual(app.engine.model, "agy-fast")
+        self.assertEqual(app.engine.effort, "high")
+        self.assertEqual(app.preferences.agy_model, "agy-fast")
+        self.assertEqual(app.preferences.codex_model, "saved-codex-model")
 
     def test_voice_error_stays_in_the_overlay(self):
         from cain.core import CainError
@@ -242,6 +320,17 @@ class PlayLayout(unittest.TestCase):
         app.post(app.generation, "status", "I hear you")
         app.drain()
         self.assertTrue(c.find_withtag("stop"))
+        app.post(app.generation, "recording", False)
+        app.post(app.generation, "status", "Thinking…")
+        app.drain()
+        self.assertTrue(c.find_withtag("spinner"))
+        initial_angle = c.itemcget("spinner", "start")
+        root.after(150, root.quit)
+        root.mainloop()
+        self.assertNotEqual(c.itemcget("spinner", "start"), initial_angle)
+        app.post(app.generation, "status", "Speaking")
+        app.drain()
+        self.assertFalse(c.find_withtag("spinner"))
         long_answer = "Fire Resist +20%. " * 110
         app.post(app.generation, "reply", long_answer)
         app.drain()
@@ -250,7 +339,7 @@ class PlayLayout(unittest.TestCase):
             app.post(app.generation, "spoken", word)
         app.post(app.generation, "done")
         app.drain()
-        self.assertTrue(c.find_withtag("replay"))
+        self.assertFalse(c.find_withtag("replay"))
         self.assertLessEqual(c.bbox("spoken")[3], 67)
         self.assertLessEqual(len(panel.lines), 2)
         self.assertEqual(root.winfo_height(), 124)

@@ -7,6 +7,7 @@ import threading
 import time
 
 from .core import CainError, Cancelled
+from .preferences import DEFAULT_MIC_PAUSE
 from .process import hidden, terminate
 
 
@@ -20,6 +21,7 @@ class Listener:
     def __init__(self):
         self._lock = threading.Lock()
         self._ready = None
+        self._active = None
         self._closed = False
 
     def warm(self):
@@ -34,40 +36,39 @@ class Listener:
         with self._lock:
             self._closed = True
             terminate(self._ready)
-            self._ready = None
+            terminate(self._active)
+            self._ready = self._active = None
 
-    def hear(self, cancel, status, microphone="", talk=None, pause=2):
+    def hear(self, cancel, status, microphone="", *, pause=DEFAULT_MIC_PAUSE):
         with self._lock:
             if self._closed or cancel.is_set():
                 raise Cancelled()
+            terminate(self._active)
+            self._active = None
             proc, self._ready = self._ready, None
             if proc is None or proc.poll() is not None:
                 proc = start_helper()
+            self._active = proc
 
         messages = queue.Queue()
 
         def reader():
-            for line in proc.stdout:
-                try:
-                    messages.put(json.loads(line))
-                except ValueError:
-                    pass
+            with proc.stdout:
+                for line in proc.stdout:
+                    try:
+                        messages.put(json.loads(line))
+                    except ValueError:
+                        pass
             messages.put({"ended": True})
 
         threading.Thread(target=reader, daemon=True).start()
         try:
-            proc.stdin.write(json.dumps({"microphone": microphone, "hold": talk is not None,
-                                        "pause": pause}) + "\n")
+            proc.stdin.write(json.dumps({"microphone": microphone, "pause": pause}) + "\n")
             proc.stdin.flush()
             started = time.monotonic()
-            while talk is not None or time.monotonic() - started < 65:
+            while time.monotonic() - started < 65:
                 if cancel.is_set():
                     raise Cancelled()
-                if talk is not None and talk.is_set():
-                    proc.stdin.write("release\n")
-                    proc.stdin.flush()
-                    talk = None
-                    started = time.monotonic()
                 try:
                     message = messages.get(timeout=.02)
                 except queue.Empty:
@@ -80,9 +81,12 @@ class Listener:
                     return message["text"]
                 if message.get("ended"):
                     break
-            raise CainError("The microphone stopped responding. Press the talk key or click my mic to try again.")
+            raise CainError("The microphone stopped responding. Click my mic to try again.")
         finally:
-            terminate(proc)
+            with self._lock:
+                if self._active is proc:
+                    terminate(proc)
+                    self._active = None
             try:
                 proc.stdin.close()
             except OSError:
