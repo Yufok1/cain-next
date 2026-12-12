@@ -1,14 +1,25 @@
 """Windows UI regression check. Uses fixture text and does not capture the desktop."""
 import ctypes
 from ctypes import wintypes
+import os
 from pathlib import Path
 import sys
+import tempfile
 import tkinter as tk
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cain.app import App
+
+
+def setUpModule():
+    # A throwaway LOCALAPPDATA: the checks never read or change real Cain settings.
+    folder = tempfile.TemporaryDirectory(prefix="cain-smoke-")
+    unittest.addModuleCleanup(folder.cleanup)
+    environment = patch.dict(os.environ, {"LOCALAPPDATA": folder.name})
+    environment.start()
+    unittest.addModuleCleanup(environment.stop)
 
 
 class PlayLayout(unittest.TestCase):
@@ -264,9 +275,22 @@ class PlayLayout(unittest.TestCase):
             app.root.mainloop()
             speak.assert_called_once()
             self.assertEqual(speak.call_args.args[0], "Mic test error")
-            self.assertFalse(app.overlay.lines)
+            self.assertEqual(" ".join(app.overlay.lines), "Mic test error")
+            self.assertEqual(app.last_error, "Mic test error")
             self.assertFalse(any(isinstance(w, tk.Toplevel) for w in app.root.winfo_children()))
             self.assertFalse(app.busy)
+
+    def test_click_while_a_cain_window_is_open_says_why(self):
+        app = App(demo=True)
+        self.addCleanup(app.close)
+        dialog = tk.Toplevel(app.root)
+        self.addCleanup(dialog.destroy)
+        app.root.update()
+        with patch.object(app, "launch") as launch:
+            app.ask()
+        launch.assert_not_called()
+        self.assertFalse(app.busy)
+        self.assertEqual(" ".join(app.overlay.lines), "Close the open Cain window first.")
 
     def test_research_identifies_visible_subject_before_text_only_search(self):
         from PIL import Image

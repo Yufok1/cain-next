@@ -192,10 +192,10 @@ class Overlay:
             self.lines.append(word)
             self.lines = self.lines[-2:]
 
-    def fade_later(self):
+    def fade_later(self, delay=650):
         if self.linger is not None:
             self.root.after_cancel(self.linger)
-        self.linger = self.root.after(650, self.clear_spoken)
+        self.linger = self.root.after(delay, self.clear_spoken)
 
     def hit(self):
         tags = self.canvas.gettags("current")
@@ -227,7 +227,12 @@ class Overlay:
                     pass
         elif pressed == self.hit():
             if pressed == "gear":
-                self.menu.entryconfigure("Last answer…", state="normal" if self.app.last else "disabled")
+                # Grey out what can't run during a request instead of ignoring the click.
+                idle = "disabled" if self.app.busy else "normal"
+                for label in ("Read", "Choose reading area…", "Type a question…", "Settings…"):
+                    self.menu.entryconfigure(label, state=idle)
+                saved = self.app.last or self.app.last_error
+                self.menu.entryconfigure("Last answer…", state=idle if saved else "disabled")
                 try:
                     self.menu.tk_popup(event.x_root, event.y_root)
                 finally:
@@ -243,7 +248,7 @@ class Overlay:
                 self.app.close()
 
     def show_answer(self):
-        if self.app.busy or not self.app.last:
+        if self.app.busy or not (self.app.last or self.app.last_error):
             return
         dialog = tk.Toplevel(self.root)
         dialog.title("Cain · Last answer")
@@ -253,5 +258,8 @@ class Overlay:
                              font=("Segoe UI", 13))
         words.pack(fill="both", expand=True)
         sources = "\n\nSources\n" + "\n".join(self.app.last_sources) if self.app.last_sources else ""
-        words.insert("1.0", self.app.last + sources)
+        text = self.app.last + sources
+        if self.app.last_error:
+            text = "Last problem\n" + self.app.last_error + ("\n\nLast answer\n" + text if self.app.last else "")
+        words.insert("1.0", text)
         words.configure(state="disabled")

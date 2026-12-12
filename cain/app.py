@@ -45,6 +45,7 @@ class App:
         self.busy = False
         self.recording = False
         self.last = ""
+        self.last_error = ""
         self.last_sources = ()
         self.last_cue = None
         self.goal = ""
@@ -101,6 +102,7 @@ class App:
                 self.last_cue = None
                 self.last = value.spoken if isinstance(value, Answer) else value
                 self.last_sources = value.sources if isinstance(value, Answer) else ()
+                self.last_error = ""
                 self.overlay.clear_spoken()
             elif kind == "guide":
                 mark, image, target, focus = value
@@ -128,6 +130,13 @@ class App:
                 self.overlay.add_spoken(value)
             elif kind == "error":
                 self.overlay.set_status("Try again")
+                if value:
+                    # Show the message with its speech and keep it under Last answer,
+                    # so it can still be read if it wasn't heard.
+                    self.last_error = value
+                    self.overlay.clear_spoken()
+                    if self.preferences.spoken_words:
+                        self.overlay.add_spoken(value)
             elif kind == "done":
                 self.busy = self.recording = False
                 self.pending_capture = None
@@ -174,6 +183,7 @@ class App:
         self.guide.clear()
         if any(isinstance(child, tk.Toplevel) and child.winfo_viewable()
                for child in self.root.winfo_children()):
+            self.notice("Close the open Cain window first.")
             return
         if self.demo:
             self.overlay.set_status("Preview")
@@ -440,6 +450,7 @@ class App:
 
     def error_job(self, generation, text):
         cancel = self.cancel
+        self.post(generation, "error", text)
         def work():
             try:
                 self.speaker.speak(text, cancel, self.preferences.voice_rate)
@@ -447,6 +458,26 @@ class App:
                 pass
             finally:
                 self.post(generation, "done")
+        threading.Thread(target=work, daemon=True).start()
+
+    def notice(self, text):
+        """Show and say why a click did nothing. Only used while no request runs."""
+        self.overlay.clear_spoken()
+        if self.preferences.spoken_words:
+            self.overlay.add_spoken(text)
+        self.overlay.fade_later(4000)
+        if self.demo:
+            return
+        self.cancel.set()
+        self.speaker.stop()
+        cancel = self.cancel = threading.Event()
+        rate = self.preferences.voice_rate
+
+        def work():
+            try:
+                self.speaker.speak(text, cancel, rate)
+            except Exception:
+                pass
         threading.Thread(target=work, daemon=True).start()
 
     def type_question(self):
@@ -538,6 +569,7 @@ class App:
         self.last_cue = None
         self.history, self.previous = [], None
         self.last = ""
+        self.last_error = ""
         self.last_sources = ()
         self.goal = self.preferences.character.get("goal", "")
         self.guide.clear()
