@@ -28,13 +28,16 @@ def build_support_files():
 
 
 def build_launcher():
-    # Only application files belong in the transferable executable.
+    # Application files, plus the source and build script of its compiled
+    # parts, so the transferable executable carries its complete source.
     files = [root / name for name in (
         "run.py", "launch.ps1", "sign-in.ps1", "requirements.txt", "cain.ico",
-        "README.md", "LICENSE", "CAIN.cmd", "SETUP.cmd", "SIGN_IN.cmd", "DOCTOR.cmd")]
+        "README.md", "LICENSE", "CAIN.cmd", "SETUP.cmd", "SIGN_IN.cmd", "DOCTOR.cmd",
+        "Launcher.cs", "build_launcher.py")]
     package = root / "cain"
     files.extend(sorted(package.glob("*.py")))
-    files.extend(package / name for name in ("diablo-reference.md", "runewords.json", "WindowsSpeech.exe"))
+    files.extend(package / name for name in ("diablo-reference.md", "runewords.json",
+                                             "WindowsSpeech.cs", "WindowsSpeech.exe"))
     with tempfile.TemporaryDirectory() as temporary:
         payload = Path(temporary) / "app.zip"
         with zipfile.ZipFile(payload, "w", zipfile.ZIP_DEFLATED) as bundle:
