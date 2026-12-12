@@ -143,11 +143,18 @@ def save_screen(image, folder, stem, *, compact=False):
     return path
 
 
+TIME_LIMITS = {"medium": 75, "high": 120, "xhigh": 180, "max": 240, "ultra": 300}
+
+
+def time_limit(effort):
+    """Seconds one request may take at a thinking level. Both providers use this."""
+    return TIME_LIMITS.get(effort, 45 if effort else 90)
+
+
 class Engine:
     def __init__(self, model="", timeout=None, reasoning="low"):
         self.model, self.reasoning = model, reasoning
-        limit = {"medium": 75, "high": 120, "xhigh": 180, "max": 240, "ultra": 300}
-        self.timeout = timeout if timeout is not None else limit.get(reasoning, 45 if reasoning else 90)
+        self.timeout = timeout if timeout is not None else time_limit(reasoning)
 
     def answer(self, prompt, image, cancel, previous=None, *, flavor="plain", track=None):
         research = flavor == "research"

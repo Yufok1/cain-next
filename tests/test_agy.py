@@ -3,12 +3,13 @@ import json
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import Mock, patch
 
 from PIL import Image
 
-from cain.agy import ACP, AgyEngine, prepare_profile
+from cain.agy import ACP, AgyEngine, account, prepare_profile
 from cain.core import CainError
 from cain.preferences import Preferences
 
@@ -24,6 +25,7 @@ class AgyTests(unittest.TestCase):
             self.assertEqual(rules["toolPermission"], "strict")
             self.assertIn("command(*)", rules["permissions"]["deny"])
             self.assertIn("mcp(*)", rules["permissions"]["deny"])
+            self.assertIn("read_url(*)", rules["permissions"]["deny"])
             self.assertFalse(rules["useG1Credits"])
 
     def test_passes_a_screenshot_inline(self):
@@ -80,6 +82,47 @@ class AgyTests(unittest.TestCase):
             self.assertIs(client.cancel, cancel)
             transport.assert_called_once()
             client.close.assert_called_once()
+
+    def test_time_limit_follows_the_thinking_level(self):
+        for effort, seconds in (("low", 45), ("high", 120), ("", 90)):
+            with self.subTest(effort=effort), patch("cain.agy.ACP") as transport:
+                client = transport.return_value
+                client.session.return_value = "fixture"
+                client.call.return_value = {"stopReason": "end_turn"}
+                client.content = ['{"spoken":"Fixture"}']
+                engine = AgyEngine(effort=effort)
+                engine.answer("A question", None, threading.Event())
+                self.assertEqual(transport.call_args.args[2], seconds)
+                cancel = threading.Event()
+                engine.warm(cancel, None)
+                engine.answer("A question", None, cancel)
+                self.assertGreater(client.deadline - time.monotonic(), seconds - 5)
+
+    def test_sign_out_removes_saved_data_and_keeps_restrictions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / "agy-profile"
+            (profile / "history").mkdir(parents=True)
+            (profile / "history" / "conversation.json").write_text("{}")
+            with patch("cain.agy.agy_profile", return_value=profile), patch("cain.agy.ACP") as transport:
+                client = transport.return_value
+                client.call.side_effect = [{"agentCapabilities": {"auth": {"logout": {}}}}, {}]
+                account(logout=True)
+            client.call.assert_called_with("logout", {})
+            client.close.assert_called_once()
+            self.assertFalse((profile / "history").exists())
+            rules = json.loads((profile / "antigravity-cli" / "settings.json").read_text())
+            self.assertIn("read_file(*)", rules["permissions"]["deny"])
+
+    def test_refused_sign_out_leaves_the_profile_alone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / "agy-profile"
+            profile.mkdir()
+            (profile / "conversation.json").write_text("{}")
+            with patch("cain.agy.agy_profile", return_value=profile), patch("cain.agy.ACP") as transport:
+                transport.return_value.call.return_value = {"agentCapabilities": {}}
+                with self.assertRaisesRegex(CainError, "does not support sign-out"):
+                    account(logout=True)
+            self.assertTrue((profile / "conversation.json").exists())
 
     def test_low_effort_is_applied_to_the_agy_session(self):
         client = ACP.__new__(ACP)

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,7 @@ import time
 
 from .answers import Answer, GUIDE_SCHEMA, RESEARCH_SCHEMA, parse_extended
 from .core import CainError, Cancelled, SCHEMA, parse_reply
-from .engine import compact_screen, pointer_view
+from .engine import compact_screen, pointer_view, time_limit
 from .process import hidden, terminate
 
 
@@ -30,7 +31,7 @@ def prepare_profile():
         "agentMode": "plan", "toolPermission": "strict", "allowNonWorkspaceAccess": False,
         "useG1Credits": False,
         "permissions": {"deny": ["read_file(*)", "write_file(*)", "command(*)", "mcp(*)",
-                                  "execute_url(*)", "download_url(*)"]},
+                                  "read_url(*)", "execute_url(*)", "download_url(*)"]},
     }
     text = json.dumps(configuration) + "\n"
     try:
@@ -249,13 +250,14 @@ class AgyEngine:
     def __init__(self, model="", effort="low"):
         self.model = model
         self.effort = effort
+        self.timeout = time_limit(effort)
         self.lock = threading.Lock()
         self.preparation = None
 
     def open_session(self, cancel, research, needs_image, track):
         with ExitStack() as resources:
             folder = resources.enter_context(tempfile.TemporaryDirectory(prefix="cain-agy-"))
-            client = ACP(folder, cancel, 45, research)
+            client = ACP(folder, cancel, self.timeout, research)
             resources.callback(client.close)
             client.track = track
             if track:
@@ -321,7 +323,7 @@ class AgyEngine:
             resources.close()
             raise CainError("This Antigravity version cannot accept screenshots.")
         client.cancel = cancel
-        client.deadline = time.monotonic() + 45
+        client.deadline = time.monotonic() + self.timeout
         return resources, client, session
 
     def answer(self, prompt, image, cancel, previous=None, *, flavor="plain", track=None):
@@ -379,6 +381,24 @@ def account(logout=False):
                 client.session()
         finally:
             client.close()
+    if logout:
+        clear_profile()
+
+
+def clear_profile():
+    """After sign-out, remove what Antigravity kept in Cain's profile.
+
+    The next person starts with Cain's restricted settings and nothing else.
+    """
+    profile = agy_profile()
+    for _ in range(10):
+        shutil.rmtree(profile, ignore_errors=True)
+        if not profile.exists():
+            prepare_profile()
+            return
+        time.sleep(.3)
+    raise CainError("Cain signed out, but couldn't remove Antigravity's saved data. "
+                    "Close Cain and sign out again.")
 
 
 if __name__ == "__main__":
